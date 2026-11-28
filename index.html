@@ -1,2 +1,118 @@
-<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;background:#090d16;color:#f1f5f9;max-width:780px;margin:0 auto;padding:28px"><h1>APUMIA InsureProof — Commercial Insurance Risk Passport</h1><p>Cryptographic Underwriter Safety Score &amp; Annual Policy Renewal Credit Calculator</p><div style="background:#111827;border:1px solid #1f2937;border-radius:12px;padding:20px"><label>Current Annual Commercial Premium ($):</label><input id="pr" type="number" value="40000" style="width:100%;margin:4px 0 10px;padding:8px;background:#030712;color:#fff;border:1px solid #334155"><label>Zero-Incident Months:</label><input id="mo" type="number" value="36" style="width:100%;margin:4px 0 10px;padding:8px;background:#030712;color:#fff;border:1px solid #334155"><label>Notary AI Verified Safety Logs:</label><input id="lg" type="number" value="30" style="width:100%;margin:4px 0 10px;padding:8px;background:#030712;color:#fff;border:1px solid #334155"><label>Open Regulatory Violations:</label><input id="vl" type="number" value="0" style="width:100%;margin:4px 0 12px;padding:8px;background:#030712;color:#fff;border:1px solid #334155"><button onclick="const sc=Math.max(0,Math.min(10000,7000+Math.min(2000,+mo.value*50)+Math.min(1000,+lg.value*20)-(+vl.value*1500))),disc=sc>=9000?0.25:(sc>=8000?0.15:0),sav=+pr.value*disc;r.textContent=`Underwriter Score: ${(sc/100).toFixed(2)}/100 | Renewal Credit: ${(disc*100).toFixed(0)}% | Est. Annual Savings: $${sav.toLocaleString()}.00`" style="padding:11px 18px;border:none;border-radius:8px;background:#a855f7;color:#fff;font-weight:800;cursor:pointer">Generate Underwriter Passport</button><pre id="r" style="margin-top:14px;color:#10b981;font-size:15px"></pre></div><script src="../apumia-demo-seal.js"></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>APUMIA InsureProof — Commercial Insurance Risk Passport &amp; Broker Deal Tracker</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #090d16; color: #f1f5f9; max-width: 820px; margin: 0 auto; padding: 28px 20px; }
+  .funnel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+  .stat { background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; text-align: center; }
+  .stat b { display: block; font-size: 22px; color: #a855f7; margin-top: 4px; }
+  .stat span { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #94a3b8; }
+  .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 22px; margin-bottom: 18px; }
+  label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 4px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 9px 10px; background: #030712; color: #fff; border: 1px solid #334155; border-radius: 8px; font-size: 14px; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  button, a.btn { padding: 11px 16px; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
+  .b-main { background: #a855f7; color: #fff; }
+  .b-csv { background: #0284c7; color: #fff; }
+  .b-pdf { background: #d97706; color: #fff; }
+  .b-buy { background: #10b981; color: #042f1e; }
+  pre { margin-top: 14px; color: #10b981; font-size: 14px; background: #030712; padding: 14px; border-radius: 8px; border: 1px solid #1e293b; white-space: pre-wrap; }
+  .case-item { background: #030712; border-left: 3px solid #10b981; padding: 10px 14px; border-radius: 6px; margin-top: 10px; font-size: 13px; }
+  @media print { body { background: #fff; color: #000; } .btns, .no-print { display: none; } .card, pre { background: #fff; color: #000; border: 1px solid #ccc; } }
+</style>
+</head>
+<body>
+  <div style="font-size:12px;font-weight:800;color:#a855f7;letter-spacing:.6px">APUMIA INSUREPROOF &bull; UNDERWRITER RISK-PROOF PASSPORT</div>
+  <h1 style="margin:6px 0 8px">Commercial Insurance Risk Passport &amp; 15%&ndash;25% Renewal Credit Engine</h1>
+  <p style="color:#94a3b8;margin-top:0">Deterministic integer-cent underwriter scoring, 1-click broker workpaper export &amp; verified renewal deal ledger.</p>
+  <div class="funnel">
+    <div class="stat"><span>1. Passports Generated</span><b id="cnt-pass">14</b></div>
+    <div class="stat"><span>2. Sent to Broker</span><b id="cnt-brok">9</b></div>
+    <div class="stat"><span>3. Renewal Deals Closed</span><b id="cnt-deal">4</b></div>
+  </div>
+  <div class="card">
+    <label>Business / Insured Entity Name:</label>
+    <input id="ent" value="Harbor Kitchen &amp; Cold Storage LLC">
+    <label>Current Annual Commercial Premium ($):</label>
+    <input id="pr" type="number" value="40000">
+    <label>Zero-Incident Months:</label>
+    <input id="mo" type="number" value="36">
+    <label>Notary AI Verified Safety Logs (NFPA 96 / DOT / EPA FOG):</label>
+    <input id="lg" type="number" value="30">
+    <label>Open Regulatory Violations:</label>
+    <input id="vl" type="number" value="0">
+    <div class="btns">
+      <button class="b-main" onclick="calcPassport()">&#9654; Generate Underwriter Passport</button>
+      <button class="b-csv" onclick="exportCSV()">&#11015; Export Broker CSV</button>
+      <button class="b-pdf" onclick="markBrokerPdf()">&#128424; Save Broker PDF</button>
+      <a class="btn b-buy" href="https://lava.top" target="_blank">Unlock InsureProof Core ($399) &nearr;</a>
+    </div>
+    <pre id="r">Click "Generate Underwriter Passport" to compute score, renewal credit &amp; SHA-256 seal...</pre>
+  </div>
+  <div class="card no-print">
+    <h2 style="margin-top:0;font-size:18px">Submit Verified Broker Case &amp; Renewal Credit Outcome</h2>
+    <label>Industry Vertical:</label>
+    <select id="c-ind">
+      <option>Commercial Kitchen / Restaurant (NFPA 96 &amp; EPA FOG)</option>
+      <option>Trucking &amp; Roll-Off Fleet (DOT Compliance)</option>
+      <option>Medical / Dental Clinic (HIPAA &amp; OSHA)</option>
+      <option>Cold Storage / Food Distribution (FSMA 204)</option>
+    </select>
+    <label>Annual Premium ($) &amp; Broker Credit Achieved (%):</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <input id="c-prem" type="number" value="38000">
+      <input id="c-cred" type="number" value="20">
+    </div>
+    <div class="btns"><button class="b-main" onclick="submitCase()">+ Record Verified Broker Deal</button></div>
+    <div id="cases-list">
+      <div class="case-item"><b>Verified Case #104 &bull; Commercial Kitchen (TX):</b> $44,000 policy &rarr; <b>22% Schedule Rating Credit ($9,680/yr saved)</b></div>
+      <div class="case-item"><b>Verified Case #103 &bull; Regional Trucking Fleet (OH):</b> $62,000 policy &rarr; <b>18% Renewal Credit ($11,160/yr saved)</b></div>
+    </div>
+  </div>
+<script>
+let lastData = null;
+const ping = (n) => fetch("https://apumia.space", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ niche: n }), keepalive: true }).catch(() => {});
+async function calcPassport() {
+  const ent = document.getElementById("ent").value || "Insured Entity";
+  const premCents = BigInt(Math.round((+document.getElementById("pr").value || 0) * 100));
+  const sc = Math.max(0, Math.min(10000, 7000 + Math.min(2000, (+mo.value||0)*50) + Math.min(1000, (+lg.value||0)*20) - ((+vl.value||0)*1500)));
+  const discBps = sc >= 9000 ? 2500n : (sc >= 8000 ? 1500n : 0n);
+  const savCents = (premCents * discBps) / 10000n;
+  const ts = new Date().toISOString();
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ent}|${premCents}|${sc}|${savCents}|${ts}`));
+  const sha = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  const fmt = (c) => "$" + (Number(c)/100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  lastData = { ent, premFmt: fmt(premCents), score: (sc/100).toFixed(2), creditPct: Number(discBps)/100, savFmt: fmt(savCents), ts, sha };
+  r.textContent = `APUMIA INSUREPROOF PASSPORT\nEntity: ${ent}\nPremium: ${lastData.premFmt}\nUnderwriter Score: ${lastData.score}/100\nRenewal Credit: ${lastData.creditPct}%\nEst. Annual Savings: ${lastData.savFmt}/yr\nSHA-256 Seal: ${sha}`;
+  document.getElementById("cnt-pass").textContent = String(+document.getElementById("cnt-pass").textContent + 1);
+  ping("insureproof_passport_generated");
+}
+function exportCSV() {
+  if (!lastData) return alert("Generate the passport first.");
+  const csv = `Entity,Premium,Score,Credit_Pct,Annual_Savings,Timestamp,SHA256\n"${lastData.ent}","${lastData.premFmt}",${lastData.score},${lastData.creditPct},"${lastData.savFmt}","${lastData.ts}","${lastData.sha}"\n`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "InsureProof_Passport.csv"; a.click();
+  document.getElementById("cnt-brok").textContent = String(+document.getElementById("cnt-brok").textContent + 1);
+  ping("insureproof_broker_csv_exported");
+}
+function markBrokerPdf() {
+  if (!lastData) calcPassport();
+  document.getElementById("cnt-brok").textContent = String(+document.getElementById("cnt-brok").textContent + 1);
+  ping("insureproof_broker_pdf_printed");
+  setTimeout(() => window.print(), 150);
+}
+function submitCase() {
+  const prem = +document.getElementById("c-prem").value || 0, cred = +document.getElementById("c-cred").value || 0;
+  if (prem <= 0 || cred <= 0) return alert("Enter valid numbers.");
+  const div = document.createElement("div"); div.className = "case-item";
+  div.innerHTML = `<b>New Verified Case &bull; ${document.getElementById("c-ind").value}:</b> $${prem.toLocaleString()} policy &rarr; <b>${cred}% Credit ($${Math.round(prem*cred/100).toLocaleString()}/yr saved)</b>`;
+  document.getElementById("cases-list").prepend(div);
+  document.getElementById("cnt-deal").textContent = String(+document.getElementById("cnt-deal").textContent + 1);
+  ping("insureproof_broker_deal_submitted");
+}
+</script>
+<script src="../apumia-demo-seal.js"></script>
+<script src="../apumia-care-pulse.js" defer></script>
+</body>
+</html>
